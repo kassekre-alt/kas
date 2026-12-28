@@ -37,7 +37,7 @@ Do not let members choose or edit their own `user_id`. Only the project owner/ad
 - **Payment evidence:** members can attach JPG, PNG, WEBP, or PDF proof (maximum 5 MB). Files are stored in a private `payment-proofs` bucket; signed links expire after 60 seconds.
 - **Payment decisions:** admins can approve or reject a pending claim. A rejection requires a reason; the member can resubmit the same month after rejection.
 - **Monthly fee:** admins can update the monthly fee in Kas Mingguan. Member submissions are checked against this fee in database RLS.
-- **Reports:** members can filter and export paid payments plus cash ledger entries to CSV for Excel/Sheets.
+- **Reports:** members can filter and export paid payments plus cash ledger entries to CSV for Excel/Sheets or print/save as PDF.
 - **Announcements:** admins publish notices visible to signed-in members.
 - **Member management:** admins can edit member details, link an Auth UUID, and deactivate a member without deleting payment history.
 - **Audit trail:** database triggers write payment, member, cash, announcement, and setting changes to `activity_logs`; only admins can read it. Browser clients cannot directly write audit rows.
