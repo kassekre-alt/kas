@@ -3,5 +3,5 @@
 // NEVER put a service_role/secret key in this browser file.
 window.KASKITA_SUPABASE = {
   url: "https://slgdpiheglnaiowyanpz.supabase.co",
-  anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  anonKey: "sb_publishable_wp8Pk2Cqi1HLmue5uBImPw_IWjqrStP"
 };
