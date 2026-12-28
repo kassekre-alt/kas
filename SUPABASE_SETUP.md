@@ -1,45 +1,54 @@
 # KasKita — Supabase setup
 
-This repository contains the KasKita frontend. The database schema is in `supabase/schema.sql`.
+The frontend in `index.html` now uses Supabase Auth and the online database. The schema is in `supabase/schema.sql`.
 
-## 1. Create a Supabase project
-1. Create a project at https://supabase.com/dashboard.
-2. Choose a strong database password and save it privately.
-3. Open **Project Settings → API** and copy the Project URL and the public anon/publishable key.
+## 1. Database setup
+1. Open https://supabase.com/dashboard and select the project.
+2. Open **SQL Editor**.
+3. Run the complete contents of `supabase/schema.sql`.
+4. In **Authentication → URL Configuration**, add the deployed GitHub Pages URL to the allowed redirect URLs.
 
-## 2. Create the database
-1. Open **SQL Editor** in the Supabase dashboard.
-2. Paste and run all of `supabase/schema.sql`.
-3. The script creates profiles, members, payments, indexes, a signup trigger, and Row Level Security policies.
+## 2. Public browser configuration
+`supabase-config.js` contains the project URL and the Supabase publishable key. The publishable/anon key is designed to be visible in browser code. Database access must be protected by the RLS policies in `supabase/schema.sql`.
 
-## 3. Configure the browser client
-1. Open `supabase-config.js`.
-2. Replace the placeholder URL and anon key with the values from your project.
-3. Commit the updated file to GitHub.
-4. The anon/publishable key is public by design; the database must remain protected by the RLS policies in schema.sql.
+Never place a `service_role` key, secret key, or database password in frontend files or GitHub.
 
-**Never** put a Supabase `service_role` key, database password, or other secret in frontend files or GitHub.
-
-## 4. Create the first administrator
-1. Register the first account using Supabase Auth (email/password).
-2. In Supabase **Authentication → Users**, copy that user's UUID.
-3. Run this SQL in SQL Editor, replacing the UUID:
+## 3. Create the first administrator
+1. Open the website and use **Buat akun anggota** to register your own account.
+2. Verify your email if Supabase email confirmation is enabled, then sign in.
+3. In Supabase **Authentication → Users**, copy your account UUID.
+4. Run this in SQL Editor, replacing the placeholder:
    `update public.profiles set role = 'admin' where id = 'YOUR_AUTH_USER_UUID';`
-4. Add a matching row to `public.members` if that admin should also appear in the member roster.
+5. Sign out and sign in again so the website reloads your new role.
 
-New signups default to the `member` role. Do not allow users to choose their own role at signup.
+New registrations always receive the `member` role. The website does not let a user choose admin privileges.
 
-## 5. Attach member accounts
-For each member account, create the Auth user, then link the account to its roster row by setting `members.user_id` to the Auth user's UUID. Do this from the trusted Supabase dashboard or an admin-only backend—not from an unrestricted browser form.
+## 4. Add and link member accounts
+1. As admin, use **Data Anggota → Tambah anggota** to add a member's roster record.
+2. Ask that member to register their own account on the website and verify their email if required.
+3. In **Authentication → Users**, copy the member's Auth user UUID.
+4. Find the member row UUID in **Table Editor → members**.
+5. Run this SQL, replacing both UUIDs:
+   `update public.members set user_id = 'AUTH_USER_UUID' where id = 'MEMBER_ROW_UUID';`
+
+Do not let members choose or edit their own `user_id`. Only the project owner/admin should link accounts.
+
+## 5. How the website works
+- Login and registration use Supabase Auth.
+- New profiles are created by a database trigger and default to the `member` role.
+- Members can view the shared member roster and payment statuses.
+- Members can submit one payment per month for the roster row linked to their account.
+- Admins can add members and approve pending payments.
+- Payment submission records a claim for payment; it does not automatically move money or verify a bank transfer.
 
 ## 6. Deploy
-Enable GitHub Pages for the `main` branch and root folder. Add your production Pages URL to Supabase **Authentication → URL Configuration → Redirect URLs**.
+In the GitHub repository, open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/(root)`. Save and wait for deployment.
 
-## Current integration status
-The SQL schema and setup instructions are prepared. The existing `index.html` is still the local prototype until the Supabase project URL and public anon/publishable key are configured and the frontend authentication/data adapter is connected. No live login or cross-device synchronization is active yet.
+The website is expected at `https://kassekre-alt.github.io/kas/`. Add that exact URL to Supabase **Authentication → URL Configuration → Redirect URLs**.
 
-## Access model
-- Authenticated users can read the member roster and payment status.
-- A member can submit a pending payment only for a member row linked to their own Auth user.
-- Only an admin can manage roster records or verify payments.
-- Profile roles are created as `member`; the first admin role is assigned manually by the project owner.
+## Security notes
+- RLS is enabled on all three application tables.
+- A member can only submit a payment for the member record linked to their own Auth user.
+- Only admins can manage member records or verify/update payments.
+- Authenticated users can read the roster and payment status, as required for the shared status table.
+- Never disable RLS to make the website work. Check the SQL policies and browser console instead.
