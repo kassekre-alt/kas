@@ -1,8 +1,7 @@
 // KasKita Supabase public configuration.
-// Fill these values from Supabase Project Settings -> API.
-// The anon/publishable key is intended for browser use with RLS enabled.
-// NEVER put a service_role/secret key in this file.
+// The publishable/anon key is public by design and must be paired with RLS.
+// NEVER put a service_role/secret key in this browser file.
 window.KASKITA_SUPABASE = {
-  url: "https://YOUR-PROJECT-REF.supabase.co",
+  url: "https://slgdpiheglnaiowyanpz.supabase.co",
   anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
 };
