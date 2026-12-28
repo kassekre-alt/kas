@@ -93,18 +93,21 @@ create policy "authenticated payment status read" on public.payments
 for select to authenticated using (true);
 
 drop policy if exists "member submit own payment" on public.payments;
-create policy "member submit own payment" on public.payments
+drop policy if exists "member or admin submit payment" on public.payments;
+create policy "member or admin submit payment" on public.payments
 for insert to authenticated
 with check (
   status = 'pending'
   and verified_at is null
   and verified_by is null
-  and exists (
-    select 1 from public.members m
-    where m.id = member_id and m.user_id = auth.uid()
+  and (
+    public.current_user_is_admin()
+    or exists (
+      select 1 from public.members m
+      where m.id = member_id and m.user_id = auth.uid()
+    )
   )
 );
-
 drop policy if exists "admin verify payments" on public.payments;
 create policy "admin verify payments" on public.payments
 for update to authenticated
